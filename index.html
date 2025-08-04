@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ODE SOLVER | Never Settle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="particles" id="particles-js"></div>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><span class="neon-text">ODE</span> SOLVER</h1>
+                <p class="subtitle">Advanced Numerical Methods for Engineering Problems</p>
+                <div class="team-info">
+                    <span>Team NEVER SETTLE</span>
+                    <span>Supervised by Prof. Mohammed Shamsul Alam</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <!-- Control Panel -->
+            <div class="panel control-panel">
+                <div class="panel-header">
+                    <i class="fas fa-sliders-h icon"></i>
+                    <h2>SOLVER CONTROLS</h2>
+                </div>
+
+                <div class="case-selector">
+                    <label><i class="fas fa-project-diagram"></i> Engineering Cases:</label>
+                    <select id="engineeringCases" class="neon-select">
+                        <option value="custom">Custom Equation</option>
+                        <option value="rc_circuit">RC Circuit</option>
+                        <option value="harmonic_oscillator">Damped Oscillator</option>
+                        <option value="population_growth">Population Growth</option>
+                        <option value="chemical_reaction">Chemical Reaction</option>
+                    </select>
+                    <div id="caseDescription" class="case-description"></div>
+                </div>
+
+                <form id="odeForm" class="ode-form">
+                    <div class="form-group">
+                        <label><i class="fas fa-square-root-alt"></i> ODE (dy/dx = ):</label>
+                        <input type="text" id="equation" name="equation" placeholder="e.g., x + y" required class="neon-input">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-play"></i> Initial x (x₀):</label>
+                            <input type="number" id="x0" name="x0" step="any" value="0" required class="neon-input">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-arrow-up"></i> Initial y (y₀):</label>
+                            <input type="number" id="y0" name="y0" step="any" value="1" required class="neon-input">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-ruler"></i> Step size (h):</label>
+                            <input type="number" id="step" name="step" step="any" min="0.001" value="0.1" required class="neon-input">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-stop"></i> End x:</label>
+                            <input type="number" id="x_end" name="x_end" step="any" value="5" required class="neon-input">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group method-selector">
+                        <label><i class="fas fa-cogs"></i> Numerical Method:</label>
+                        <div class="method-options">
+                            <label class="method-option">
+                                <input type="radio" name="method" value="euler" checked>
+                                <span class="method-btn">Euler</span>
+                            </label>
+                            <label class="method-option">
+                                <input type="radio" name="method" value="heun">
+                                <span class="method-btn">Heun</span>
+                            </label>
+                            <label class="method-option">
+                                <input type="radio" name="method" value="rk4">
+                                <span class="method-btn">RK4</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="solve-btn neon-btn">
+                        <i class="fas fa-calculator"></i> SOLVE ODE
+                    </button>
+                </form>
+            </div>
+
+            <!-- Visualization Panel -->
+            <div class="panel visualization-panel">
+                <div class="panel-header">
+                    <i class="fas fa-chart-line icon"></i>
+                    <h2>VISUALIZATION</h2>
+                </div>
+
+                <div class="tab-container">
+                    <div class="tabs">
+                        <button class="tab active" data-tab="solution">
+                            <i class="fas fa-project-diagram"></i> Solution
+                        </button>
+                        <button class="tab" data-tab="error">
+                            <i class="fas fa-exclamation-triangle"></i> Error
+                        </button>
+                        <button class="tab" data-tab="convergence">
+                            <i class="fas fa-tachometer-alt"></i> Convergence
+                        </button>
+                        <button class="tab" data-tab="comparison">
+                            <i class="fas fa-balance-scale"></i> Comparison
+                        </button>
+                    </div>
+                    
+                    <div class="tab-content active" id="solution">
+                        <div id="plotContainer" class="plot-container"></div>
+                    </div>
+                    
+                    <div class="tab-content" id="error">
+                        <div id="errorPlotContainer" class="plot-container"></div>
+                        <div class="error-metrics">
+                            <div class="metric">
+                                <span class="metric-label">Max Absolute Error:</span>
+                                <span class="metric-value" id="maxError">-</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Mean Relative Error:</span>
+                                <span class="metric-value" id="meanError">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="convergence">
+                        <div id="convergencePlotContainer" class="plot-container"></div>
+                        <div class="convergence-info">
+                            <h3><i class="fas fa-info-circle"></i> Convergence Rate</h3>
+                            <div id="convergenceRate">-</div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="comparison">
+                        <div id="comparisonPlotContainer" class="plot-container"></div>
+                        <div class="comparison-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Method</th>
+                                        <th>Max Error</th>
+                                        <th>Time (ms)</th>
+                                        <th>Stability</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="methodComparisonBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="panel results-panel">
+                <div class="panel-header">
+                    <i class="fas fa-table icon"></i>
+                    <h2>NUMERICAL RESULTS</h2>
+                </div>
+
+                <div class="data-actions">
+                    <button id="exportCSV" class="action-btn neon-btn">
+                        <i class="fas fa-file-csv"></i> Export CSV
+                    </button>
+                    <button id="exportPNG" class="action-btn neon-btn">
+                        <i class="fas fa-file-image"></i> Export Plot
+                    </button>
+                    <button id="copyData" class="action-btn neon-btn">
+                        <i class="fas fa-copy"></i> Copy Data
+                    </button>
+                </div>
+
+                <div class="data-table-container">
+                    <div class="table-scroll">
+                        <table id="dataTable">
+                            <thead>
+                                <tr>
+                                    <th>x</th>
+                                    <th>y(x)</th>
+                                    <th>Error</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="performance-metrics">
+                    <div class="metric-card">
+                        <div class="metric-icon">
+                            <i class="fas fa-stopwatch"></i>
+                        </div>
+                        <div class="metric-content">
+                            <span class="metric-value" id="computationTime">-</span>
+                            <span class="metric-label">Computation Time</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">
+                            <i class="fas fa-crosshairs"></i>
+                        </div>
+                        <div class="metric-content">
+                            <span class="metric-value" id="stepCount">-</span>
+                            <span class="metric-label">Steps</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="metric-content">
+                            <span class="metric-value" id="stabilityIndicator">-</span>
+                            <span class="metric-label">Stability</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
